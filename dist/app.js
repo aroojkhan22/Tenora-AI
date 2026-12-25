@@ -40,7 +40,7 @@ const logo=`<div class="logo"><svg width="35" height="34" viewBox="0 0 36 34" fi
 function render(){
  if(!user||!w){
  $('aside').innerHTML=logo
- $('main').innerHTML=`<section class="panel welcome"><h1>${user?'Create your workspace':'Welcome to Tenora'}</h1><p>${remote?'Business workspace':'Local demo · Use sample details only'}</p><div class="row">${user?btn('company','New workspace','Plus','primary')+btn('logout','Sign out'):btn('login','Sign in','','primary')+btn('register','Register')+(!remote?btn('demo','Try demo'):'')}</div></section>`;return
+ $('main').innerHTML=`<section class="panel welcome"><h1>${user?'Create your workspace':'Welcome to Tenora'}</h1><p>${remote?'Business workspace':'Local demo · Use sample details only'}</p><div class="row">${user?btn('company','New workspace','Plus','primary')+btn('logout','Sign out'):btn('login','Sign in','','primary')+btn('register','Register')+(!remote?btn('demo','Try demo'):'<a href=/?demo=1>Try demo</a>')}</div></section>`;return
  }
  $('aside').innerHTML=logo+`<button class="space" data-a="switch"><b class="avatar">${initials(w.name)}</b><strong>${esc(w.name)}<small>${w.plan} plan</small></strong>${icon('ChevronsUpDown',16)}</button><label>Workspace</label>${Object.entries(nav).map(([n,i])=>(n==='Team'?'<label>Management</label>':'')+btn(n,n,i,n===page?'selected':'')).join('')}<div class="grow"></div>${btn('ask','Ask Tenora','Sparkles','ask')}<button class="person" data-a="profile"><b class="avatar">${user===me?'AK':initials(user)}</b><strong>${user===me?'Arooj Khan':esc(user.split('@')[0])}<small>${role}</small></strong>${icon('Ellipsis')}</button>`
  $('main').innerHTML=`<header><div class="row">${btn('menu','','Menu','menu')}<span class="crumb">Workspace　/　</span><b>${page}</b></div><div class="row">${btn('search','Search','Search','search')+btn('bell',w.rev>seen?'•':'','Bell','bell')+btn('ask','Ask Tenora','Sparkles','assistant')}</div></header><article><div class="between intro"><div><h1>${page==='Overview'?'Business overview':page}</h1><p>${{Overview:'A snapshot of your sales, invoices and customers.',Customers:'Manage contacts and view their invoice history.',Products:'Your catalog of products and services.',Invoices:'Track billing and outstanding balances.',Payments:'Recorded sandbox payments. No money moves.',Team:'Manage who can access this workspace.',Subscription:'Explore plans in the billing sandbox.',Activity:'Workspace events, newest first.'}[page]}</p></div><div class="row">${actions()}</div></div><div id="view"></div><footer>${remote?'Server workspace':'Browser demo · Data saved on this device'}　·　Sandbox billing</footer></article>`
@@ -184,8 +184,8 @@ document.onsubmit=async e=>{
 }
 async function sync(){if(D.open)return toast('Workspace changed. Close this form and refresh.');let rev=w?.rev;await refresh();if(w?.rev!==rev)toast(w?.events[0].text||'Workspace updated')}
 window.addEventListener('storage',e=>{if(!remote&&e.key===key)sync()})
-remote=document.documentElement.hasAttribute('data-server')
-function listen(){feed?.close();feed=new EventSource('/api/live');feed.onmessage=()=>{if(!D.open)sync()}}
+remote=document.documentElement.hasAttribute('data-server')||(location.hostname==='tenora-ai-ruddy.vercel.app'&&!location.search.includes('demo=1'))
+function listen(){if(location.hostname==='tenora-ai-ruddy.vercel.app'){clearInterval(feed);feed=setInterval(()=>{if(user&&!D.open&&!document.hidden&&!document.activeElement.matches('input,textarea,select'))sync().catch(err)},15000);return}feed?.close();feed=new EventSource('/api/live');feed.onmessage=()=>{if(!D.open)sync()}}
 refresh().then(()=>{if(remote)listen()}).catch(err)
 
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('aside,[data-a=menu]'))document.querySelector("aside").classList.remove('open')})
