@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tenora
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: tenora}
+  template:
+    metadata:
+      labels: {app: tenora}
+    spec:
+      containers:
+        - name: web
+          image: tenora:local
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 3000}]
+          envFrom:
+            - secretRef: {name: tenora-config}
+          readinessProbe:
+            httpGet: {path: /api/state, port: 3000}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: "1", memory: 512Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tenora
+spec:
+  selector: {app: tenora}
+  ports: [{port: 80, targetPort: 3000}]

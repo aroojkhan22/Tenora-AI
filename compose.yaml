@@ -1,0 +1,24 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: tenora
+      MYSQL_USER: tenora
+      MYSQL_PASSWORD: ${TENORA_PASSWORD:?Set TENORA_PASSWORD}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD","mysqladmin","ping","-h","127.0.0.1"]
+      interval: 5s
+      retries: 30
+  web:
+    build: .
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      MYSQL_URL: mysql://tenora:${TENORA_PASSWORD}@mysql:3306/tenora
+    depends_on:
+      mysql:
+        condition: service_healthy
+volumes:
+  data:
