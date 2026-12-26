@@ -2,6 +2,8 @@
 
 # Tenora AI.
 
+[![Live Demo](https://img.shields.io/badge/%E2%96%B6%20Live%20Demo-087F80?style=for-the-badge)](https://tenora-ai-ruddy.vercel.app/)
+
 ### One workspace for the business behind your business.
 
 Customers • Invoicing • Payments • Intelligence
